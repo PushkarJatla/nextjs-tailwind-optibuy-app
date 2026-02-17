@@ -20,15 +20,17 @@ export const GET = async (req) => {
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
+    const skip = parseInt(searchParams.get('skip')) || 0;
+    const limit = parseInt(searchParams.get('limit')) || 10;
 
     const products = await prisma.product.findMany({
       where: category
         ? {
-            category: {
-              equals: category,
-              mode: 'insensitive',
-            },
-          }
+          category: {
+            equals: category,
+            mode: 'insensitive',
+          },
+        }
         : {},
       select: {
         id: true,
@@ -39,13 +41,22 @@ export const GET = async (req) => {
         site: true,
         link: true,
         likes: true,
+        category: true,
       },
       orderBy: {
         likes: 'desc',
       },
+      skip: skip,
+      take: limit + 1, // Fetch one extra to check if there are more
     });
 
-    return NextResponse.json(products ?? []);
+    const hasMore = products.length > limit;
+    const resultProducts = hasMore ? products.slice(0, limit) : products;
+
+    return NextResponse.json({
+      products: resultProducts,
+      hasMore,
+    });
   } catch (error) {
     console.error("GET error:", error);
     return new NextResponse("Error fetching products", { status: 500 });

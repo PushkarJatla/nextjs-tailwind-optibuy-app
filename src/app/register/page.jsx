@@ -35,27 +35,32 @@ export default function RegisterPage() {
     setLoading(false);
   };
 
-
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 px-4">
-      <div className="bg-white p-6 rounded shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-4 text-center text-emerald-600">Register</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex items-center border rounded px-3 py-2">
-            <FaUser className="text-gray-500 mr-2" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-500 via-emerald-600 to-teal-700 px-4">
+
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl rounded-2xl p-8 w-full max-w-md text-white">
+
+        <h2 className="text-3xl font-bold text-center mb-6">Create Account 🚀</h2>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+
+          {/* Name */}
+          <div className="relative">
+            <FaUser className="absolute top-3 left-3 text-white/70" />
             <input
               name="name"
               type="text"
-              placeholder="Name"
+              placeholder="Full Name"
               value={form.name}
               onChange={handleChange}
               required
-              className="w-full outline-none placeholder:text-emerald-500"
+              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
             />
           </div>
 
-          <div className="flex items-center border rounded px-3 py-2">
-            <FaEnvelope className="text-gray-500 mr-2" />
+          {/* Email */}
+          <div className="relative">
+            <FaEnvelope className="absolute top-3 left-3 text-white/70" />
             <input
               name="email"
               type="email"
@@ -63,12 +68,13 @@ export default function RegisterPage() {
               value={form.email}
               onChange={handleChange}
               required
-              className="w-full outline-none placeholder:text-emerald-500"
+              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
             />
           </div>
 
-          <div className="flex items-center border rounded px-3 py-2">
-            <FaLock className="text-gray-500 mr-2" />
+          {/* Password */}
+          <div className="relative">
+            <FaLock className="absolute top-3 left-3 text-white/70" />
             <input
               name="password"
               type="password"
@@ -76,49 +82,34 @@ export default function RegisterPage() {
               value={form.password}
               onChange={handleChange}
               required
-              className="w-full outline-none placeholder:text-emerald-500"
+              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full text-white py-2 rounded ${loading
-                ? 'bg-emerald-400 cursor-not-allowed'
-                : 'bg-emerald-600 hover:bg-emerald-700'
+            className={`w-full py-2 rounded-lg font-semibold transition-all duration-300 ${loading
+              ? "bg-white/40 cursor-not-allowed"
+              : "bg-white text-emerald-700 hover:bg-emerald-100"
               }`}
           >
-            {loading ? (
-              <div className="flex items-center justify-center">
-                <svg className="animate-spin h-5 w-5 text-white mr-2" viewBox="0 0 24 24">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    fill="none"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
-                </svg>
-                Registering...
-              </div>
-            ) : (
-              'Register'
-            )}
+            {loading ? "Registering..." : "Register"}
           </button>
 
         </form>
-        <p className="text-center mt-4 text-sm">
-          Already registered? <a href="/login" className="text-emerald-600 underline">Login here</a>
+
+        <p className="mt-6 text-center text-sm text-white/80">
+          Already have an account?{" "}
+          <a href="/login" className="underline font-medium">
+            Login
+          </a>
         </p>
+
       </div>
+
       <ToastContainer />
     </div>
   );
+
 }

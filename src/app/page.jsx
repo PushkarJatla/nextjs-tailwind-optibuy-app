@@ -1,17 +1,17 @@
 "use client"
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { signOut, useSession } from 'next-auth/react';
 import { ToastContainer, toast } from 'react-toastify';
-import Link from 'next/link';
-import { FaUserCircle } from 'react-icons/fa';
 import ProductCard from './components/ProductCard'
 import Navbar from './components/Navbar';
+
 export default function HomePage() {
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState([]); // Stores all fetched products
     const [likedProducts, setLikedProducts] = useState([]);
-    const [allProducts, setAllProducts] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [showModal, setShowModal] = useState(false);
+
+    // Form States
     const [name, setName] = useState('');
     const [price, setPrice] = useState('');
     const [rating, setRating] = useState('');
@@ -19,10 +19,16 @@ export default function HomePage() {
     const [link, setLink] = useState('');
     const [imageFile, setImageFile] = useState(null);
     const [category, setCategory] = useState('');
+
+    // Filter States
     const [minBudget, setMinBudget] = useState('');
     const [maxBudget, setMaxBudget] = useState('');
-    const [loading, setLoading] = useState(true);
 
+    // Pagination States
+    const [loading, setLoading] = useState(true); // Initial load
+    const [loadingMore, setLoadingMore] = useState(false); // Background load
+    const [hasMore, setHasMore] = useState(true);
+    const loaderRef = useRef(null);
 
     const categories = [
         "Shoes", "Clothing", "Utensils", "Toys", "Electronics", "Groceries",
@@ -30,37 +36,102 @@ export default function HomePage() {
         "Smartphones", "Kitchen Appliances", "Accessories", "Watches", "Stationery"
     ];
 
-   useEffect(() => {
-    const fetchData = async () => {
+    // Helper to fetch liked products
+    const fetchLikedProducts = async () => {
         try {
-            setLoading(true); 
-
-            const productRes = await fetch('/api/products');
-            const productData = await productRes.json();
-            setProducts(productData);
-            setAllProducts(productData);
-
             const likedRes = await fetch('/api/user/liked-products');
             const likedData = await likedRes.json();
-
             console.log("liked-products response:", likedData);
-
             const liked = Array.isArray(likedData)
                 ? likedData
                 : Array.isArray(likedData.liked)
                     ? likedData.liked
                     : [];
-
             setLikedProducts(liked);
         } catch (error) {
-            console.error("Error fetching data:", error);
-        } finally {
-            setLoading(false); 
+            console.error("Error fetching liked products:", error);
         }
     };
 
-    fetchData();
-}, []);
+    // Fetch Products Function
+    const fetchProducts = async (skipVal = 0, isLoadMore = false, cat = selectedCategory) => {
+        try {
+            if (isLoadMore) {
+                setLoadingMore(true);
+            } else {
+                setLoading(true);
+            }
+
+            const limit = 10;
+            const queryParams = new URLSearchParams({
+                skip: skipVal,
+                limit: limit,
+            });
+
+            if (cat) {
+                queryParams.append('category', cat);
+            }
+
+            const res = await fetch(`/api/products?${queryParams.toString()}`);
+            if (!res.ok) throw new Error('Failed to fetch products');
+
+            const data = await res.json();
+            // Expected data format: { products: [...], hasMore: boolean }
+
+            // Handle both legacy array response (just in case) and new object response
+            const newProducts = Array.isArray(data) ? data : (data.products || []);
+            const hasMoreFlag = data.hasMore !== undefined ? data.hasMore : (newProducts.length >= limit);
+
+            setProducts(prev => {
+                if (skipVal === 0) return newProducts;
+                // Filter out duplicates just in case
+                const existingIds = new Set(prev.map(p => p.id));
+                const uniqueNew = newProducts.filter(p => !existingIds.has(p.id));
+                return [...prev, ...uniqueNew];
+            });
+
+            setHasMore(hasMoreFlag);
+
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            toast.error("Error fetching products");
+        } finally {
+            setLoading(false);
+            setLoadingMore(false);
+        }
+    };
+
+    // Initial Fetch on Mount
+    useEffect(() => {
+        fetchLikedProducts();
+        fetchProducts(0, false, null); // Load initial batch
+    }, []);
+
+    // Intersection Observer for Infinite Scroll
+    useEffect(() => {
+        const observer = new IntersectionObserver((entries) => {
+            const target = entries[0];
+            if (target.isIntersecting && hasMore && !loading && !loadingMore) {
+                fetchProducts(products.length, true, selectedCategory);
+            }
+        }, {
+            root: null,
+            rootMargin: "20px",
+            threshold: 1.0
+        });
+
+        if (loaderRef.current) {
+            observer.observe(loaderRef.current);
+        }
+
+        return () => {
+            if (loaderRef.current) {
+                observer.unobserve(loaderRef.current);
+            }
+        };
+    }, [products.length, hasMore, loading, loadingMore, selectedCategory]);
+
+
     const handleAddProduct = async (e) => {
         e.preventDefault();
 
@@ -93,6 +164,9 @@ export default function HomePage() {
                         const savedProduct = await res.json();
                         console.log("✅ Product added:", savedProduct);
                         setShowModal(false);
+                        // Refresh list or append? Refreshing is safer to maintain order
+                        setProducts([]);
+                        fetchProducts(0, false, selectedCategory);
                     } else {
                         toast.error("Failed to add product");
                     }
@@ -106,18 +180,12 @@ export default function HomePage() {
         }
     };
 
-    const handleCategorySelect = async (category) => {
-        setSelectedCategory(category);
-        try {
-            const res = await fetch(`/api/products?category=${encodeURIComponent(category)}`);
-            if (!res.ok) throw new Error(`Failed to fetch products for category: ${category}`);
-            const data = await res.json();
-            setProducts(data);
-        } catch (error) {
-            toast.error("Error fetching category products");
-            console.log(err)
-            setProducts([]);
-        }
+    const handleCategorySelect = (categoryVal) => {
+        const cat = categoryVal || null;
+        setSelectedCategory(cat);
+        setProducts([]); // Clear current products
+        setHasMore(true); // Reset hasMore
+        fetchProducts(0, false, cat); // Fetch new category
     };
 
     const handleLike = async (productId) => {
@@ -143,25 +211,6 @@ export default function HomePage() {
         }
     };
 
-    useEffect(() => {
-        const min = Number(minBudget) || 0;
-        const max = Number(maxBudget) || Infinity;
-
-        if (!minBudget && !maxBudget) return;
-
-        const handler = setTimeout(() => {
-            const baseList = selectedCategory ? products : allProducts;
-
-            const filtered = baseList.filter((item) => {
-                return item.price >= min && item.price <= max;
-            });
-
-            setProducts(filtered);
-        }, 800);
-
-        return () => clearTimeout(handler);
-    }, [minBudget, maxBudget, products, selectedCategory]);
-
     const { data: session, status } = useSession();
     const myName = session?.user?.name;
 
@@ -172,6 +221,17 @@ export default function HomePage() {
         signOut({ callbackUrl: '/login' });
         setDropdownOpen(false);
     };
+
+    // Client-side filtering for budget
+    // Note: We filter the *fetched* products. 
+    // To prevent over-fetching properly, price filtering should arguably be moved to the backend,
+    // but we are preserving the existing client-side logic pattern on the fetched set.
+    const visibleProducts = products.filter(item => {
+        const min = Number(minBudget) || 0;
+        const max = Number(maxBudget) || Infinity;
+        if (!minBudget && !maxBudget) return true;
+        return item.price >= min && item.price <= max;
+    });
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-green-50 to-white">
@@ -261,24 +321,37 @@ export default function HomePage() {
                     </div>
                 )}
 
-                {loading ? (
+                {/* Products Grid */}
+                {loading && products.length === 0 ? (
                     <div className="flex justify-center items-center h-64">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-emerald-500 border-solid"></div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 mt-6">
-                        {products.map((product) => {
-                            const likedProductIds = new Set(likedProducts || []);
-                            return (
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onLike={() => handleLike(product.id)}
-                                    isLiked={likedProductIds.has(product.id)}
-                                />
-                            );
-                        })}
-                    </div>
+                    <>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 mt-6">
+                            {visibleProducts.map((product) => {
+                                const likedProductIds = new Set(likedProducts || []);
+                                return (
+                                    <ProductCard
+                                        key={product.id}
+                                        product={product}
+                                        onLike={() => handleLike(product.id)}
+                                        isLiked={likedProductIds.has(product.id)}
+                                    />
+                                );
+                            })}
+                        </div>
+
+                        {/* Sentinel for Infinite Scroll */}
+                        <div ref={loaderRef} className="h-10 w-full flex justify-center items-center mt-4">
+                            {loadingMore && (
+                                <div className="animate-spin rounded-full h-8 w-8 border-t-4 border-emerald-500 border-solid"></div>
+                            )}
+                            {!hasMore && products.length > 0 && (
+                                <p className="text-gray-500 text-sm">No more products to show.</p>
+                            )}
+                        </div>
+                    </>
                 )}
 
             </main>
@@ -289,6 +362,5 @@ export default function HomePage() {
             <ToastContainer />
 
         </div>
-
     );
 }

@@ -34,70 +34,66 @@ export default function LoginPage() {
     setLoading(false);
   };
 
-
   return (
-    <div className="min-h-screen flex justify-center items-center bg-gray-100 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-6 rounded shadow-md w-full max-w-sm"
-      >
-        <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-400 via-green-500 to-emerald-700 px-4">
 
-        <div className="flex items-center border rounded px-3 py-2 mb-3">
-          <FaEnvelope className="text-gray-500 mr-2" />
-          <input
-            type="email"
-            placeholder="Email"
-            className="w-full outline-none placeholder:text-emerald-500"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
+      <div className="backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl rounded-2xl p-8 w-full max-w-md text-white">
 
-        <div className="flex items-center border rounded px-3 py-2 mb-4">
-          <FaLock className="text-gray-500 mr-2" />
-          <input
-            type="password"
-            placeholder="Password"
-            className="w-full outline-none placeholder:text-emerald-500"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
+        <h2 className="text-3xl font-bold text-center mb-6">Welcome Back 👋</h2>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className={`w-full text-white p-2 rounded ${loading ? "bg-emerald-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700"
-            }`}
-        >
-          {loading ? (
-            <div className="flex justify-center items-center">
-              <svg className="animate-spin h-5 w-5 text-white mr-2" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              Logging in...
-            </div>
-          ) : (
-            "Login"
-          )}
-        </button>
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-        <p className="mt-4 text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link
-            href="/register"
-            className="text-emerald-600 hover:underline"
+          {/* Email */}
+          <div className="relative">
+            <FaEnvelope className="absolute top-3 left-3 text-white/70" />
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
+            />
+          </div>
+
+          {/* Password */}
+          <div className="relative">
+            <FaLock className="absolute top-3 left-3 text-white/70" />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
+            />
+          </div>
+
+          {/* Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full py-2 rounded-lg font-semibold transition-all duration-300 ${loading
+              ? "bg-white/40 cursor-not-allowed"
+              : "bg-white text-emerald-700 hover:bg-emerald-100"
+              }`}
           >
-            Register here
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+        </form>
+
+        <p className="mt-6 text-center text-sm text-white/80">
+          Don’t have an account?{" "}
+          <Link href="/register" className="underline font-medium">
+            Register
           </Link>
         </p>
-      </form>
+
+      </div>
 
       <ToastContainer />
     </div>
   );
+
 }
