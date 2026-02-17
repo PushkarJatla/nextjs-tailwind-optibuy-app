@@ -36,17 +36,19 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-500 via-emerald-600 to-teal-700 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 flex items-center justify-center px-4">
 
-      <div className="backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl rounded-2xl p-8 w-full max-w-md text-white">
+      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md border border-green-100">
 
-        <h2 className="text-3xl font-bold text-center mb-6">Create Account 🚀</h2>
+        <h2 className="text-2xl font-bold text-center text-emerald-700 mb-6">
+          Create Your Account
+        </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
 
           {/* Name */}
-          <div className="relative">
-            <FaUser className="absolute top-3 left-3 text-white/70" />
+          <div className="flex items-center border border-green-200 rounded-xl px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-400 transition">
+            <FaUser className="text-emerald-500 mr-3" />
             <input
               name="name"
               type="text"
@@ -54,13 +56,13 @@ export default function RegisterPage() {
               value={form.name}
               onChange={handleChange}
               required
-              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
+              className="w-full outline-none bg-transparent placeholder:text-gray-400"
             />
           </div>
 
           {/* Email */}
-          <div className="relative">
-            <FaEnvelope className="absolute top-3 left-3 text-white/70" />
+          <div className="flex items-center border border-green-200 rounded-xl px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-400 transition">
+            <FaEnvelope className="text-emerald-500 mr-3" />
             <input
               name="email"
               type="email"
@@ -68,13 +70,13 @@ export default function RegisterPage() {
               value={form.email}
               onChange={handleChange}
               required
-              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
+              className="w-full outline-none bg-transparent placeholder:text-gray-400"
             />
           </div>
 
           {/* Password */}
-          <div className="relative">
-            <FaLock className="absolute top-3 left-3 text-white/70" />
+          <div className="flex items-center border border-green-200 rounded-xl px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-400 transition">
+            <FaLock className="text-emerald-500 mr-3" />
             <input
               name="password"
               type="password"
@@ -82,27 +84,29 @@ export default function RegisterPage() {
               value={form.password}
               onChange={handleChange}
               required
-              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
+              className="w-full outline-none bg-transparent placeholder:text-gray-400"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2 rounded-lg font-semibold transition-all duration-300 ${loading
-              ? "bg-white/40 cursor-not-allowed"
-              : "bg-white text-emerald-700 hover:bg-emerald-100"
+            className={`w-full py-2 rounded-full font-medium transition-all duration-300 ${loading
+              ? "bg-emerald-300 cursor-not-allowed"
+              : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg"
               }`}
           >
             {loading ? "Registering..." : "Register"}
           </button>
-
         </form>
 
-        <p className="mt-6 text-center text-sm text-white/80">
-          Already have an account?{" "}
-          <a href="/login" className="underline font-medium">
-            Login
+        <p className="mt-6 text-center text-sm text-gray-600">
+          Already registered?{" "}
+          <a
+            href="/login"
+            className="text-emerald-600 font-medium hover:underline"
+          >
+            Login here
           </a>
         </p>
 

@@ -35,37 +35,39 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-400 via-green-500 to-emerald-700 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 flex items-center justify-center px-4">
 
-      <div className="backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl rounded-2xl p-8 w-full max-w-md text-white">
+      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md border border-green-100">
 
-        <h2 className="text-3xl font-bold text-center mb-6">Welcome Back 👋</h2>
+        <h2 className="text-2xl font-bold text-center text-emerald-700 mb-6">
+          Login to CompareWise
+        </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
 
           {/* Email */}
-          <div className="relative">
-            <FaEnvelope className="absolute top-3 left-3 text-white/70" />
+          <div className="flex items-center border border-green-200 rounded-xl px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-400 transition">
+            <FaEnvelope className="text-emerald-500 mr-3" />
             <input
               type="email"
               placeholder="Email"
+              className="w-full outline-none bg-transparent placeholder:text-gray-400"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
             />
           </div>
 
           {/* Password */}
-          <div className="relative">
-            <FaLock className="absolute top-3 left-3 text-white/70" />
+          <div className="flex items-center border border-green-200 rounded-xl px-4 py-2 focus-within:ring-2 focus-within:ring-emerald-400 transition">
+            <FaLock className="text-emerald-500 mr-3" />
             <input
               type="password"
               placeholder="Password"
+              className="w-full outline-none bg-transparent placeholder:text-gray-400"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full pl-10 pr-3 py-2 bg-white/20 placeholder-white/70 text-white rounded-lg outline-none focus:ring-2 focus:ring-white transition"
             />
           </div>
 
@@ -73,20 +75,22 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2 rounded-lg font-semibold transition-all duration-300 ${loading
-              ? "bg-white/40 cursor-not-allowed"
-              : "bg-white text-emerald-700 hover:bg-emerald-100"
+            className={`w-full py-2 rounded-full font-medium transition-all duration-300 ${loading
+              ? "bg-emerald-300 cursor-not-allowed"
+              : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg"
               }`}
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
-        <p className="mt-6 text-center text-sm text-white/80">
+        <p className="mt-6 text-center text-sm text-gray-600">
           Don’t have an account?{" "}
-          <Link href="/register" className="underline font-medium">
-            Register
+          <Link
+            href="/register"
+            className="text-emerald-600 font-medium hover:underline"
+          >
+            Register here
           </Link>
         </p>
 
