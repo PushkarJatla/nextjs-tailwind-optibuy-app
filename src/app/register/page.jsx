@@ -1,8 +1,9 @@
 "use client";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaUser, FaEnvelope, FaLock } from 'react-icons/fa'; // icons
+import { FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { ToastContainer, toast } from 'react-toastify';
+import Link from 'next/link';
 
 
 export default function RegisterPage() {
@@ -39,6 +40,10 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 flex items-center justify-center px-4">
 
       <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md border border-green-100">
+
+        <Link href="/" className="inline-flex items-center gap-1 text-sm text-emerald-600 hover:text-emerald-800 mb-4 transition">
+          ← Go Back
+        </Link>
 
         <h2 className="text-2xl font-bold text-center text-emerald-700 mb-6">
           Create Your Account
