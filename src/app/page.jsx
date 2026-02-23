@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { FiMenu, FiX } from "react-icons/fi";
+
 
 const features = [
     {
@@ -49,6 +51,8 @@ export default function LandingPage() {
     const router = useRouter();
     const [scrolled, setScrolled] = useState(false);
     const [visibleFeatures, setVisibleFeatures] = useState([]);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+
 
     useEffect(() => {
         // If authenticated, go to products dashboard
@@ -72,23 +76,65 @@ export default function LandingPage() {
         });
     }, []);
 
+    // Disable scroll when mobile menu is open
+    useEffect(() => {
+        if (isMenuOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+        return () => { document.body.style.overflow = 'unset'; };
+    }, [isMenuOpen]);
+
     return (
         <div className="landing-root">
             {/* ── NAVBAR ── */}
             <nav
-                className={`landing-nav ${scrolled ? "landing-nav--scrolled" : ""}`}
+                className={`landing-nav ${scrolled ? "landing-nav--scrolled" : ""} ${isMenuOpen ? "landing-nav--open" : ""}`}
             >
                 <div className="landing-nav__brand">
                     <img src="/shopping-bag.png" alt="Logo" className="landing-nav__logo" />
                     <span className="landing-nav__name">CompareWise</span>
                 </div>
-                <div className="landing-nav__actions">
-                    <Link href="/login" className="landing-btn landing-btn--ghost">
-                        Login
-                    </Link>
-                    <Link href="/register" className="landing-btn landing-btn--primary">
-                        Sign Up Free
-                    </Link>
+
+                {/* Desktop Links */}
+                <div className="landing-nav__links hidden lg:flex items-center gap-8">
+                    <Link href="/about" className="landing-nav__link">About</Link>
+                    <Link href="/services" className="landing-nav__link">Services</Link>
+                    <Link href="/contact" className="landing-nav__link">Contact</Link>
+                </div>
+
+                <div className="landing-nav__right">
+                    <div className="landing-nav__actions hidden lg:flex">
+                        <Link href="/login" className="landing-btn landing-btn--ghost">
+                            Login
+                        </Link>
+                        <Link href="/register" className="landing-btn landing-btn--primary">
+                            Sign Up Free
+                        </Link>
+                    </div>
+
+                    <button
+                        className="landing-nav__mobile-toggle"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-label="Toggle Menu"
+                    >
+                        {isMenuOpen ? <FiX /> : <FiMenu />}
+                    </button>
+                </div>
+
+                {/* Mobile Menu Overlay */}
+                <div className={`landing-mobile-menu ${isMenuOpen ? "landing-mobile-menu--open" : ""}`}>
+                    <div className="landing-mobile-menu__links">
+                        <Link href="/about" className="landing-mobile-menu__link" onClick={() => setIsMenuOpen(false)}>About</Link>
+                        <Link href="/services" className="landing-mobile-menu__link" onClick={() => setIsMenuOpen(false)}>Services</Link>
+                        <Link href="/contact" className="landing-mobile-menu__link" onClick={() => setIsMenuOpen(false)}>Contact</Link>
+                        <hr className="landing-mobile-menu__divider" />
+                        <Link href="/login" className="landing-mobile-menu__link" onClick={() => setIsMenuOpen(false)}>Login</Link>
+                        <Link href="/register" className="landing-btn landing-btn--primary w-full" onClick={() => setIsMenuOpen(false)}>
+                            Sign Up Free
+                        </Link>
+                    </div>
                 </div>
             </nav>
 
@@ -116,7 +162,7 @@ export default function LandingPage() {
                         <Link href="/register" className="landing-btn landing-btn--hero-primary">
                             🚀 Get Started
                         </Link>
-                        <Link href="/register" className="landing-btn landing-btn--hero-ghost">
+                        <Link href="/products" className="landing-btn landing-btn--hero-ghost">
                             Explore Now
                         </Link>
                     </div>
@@ -225,11 +271,6 @@ export default function LandingPage() {
                     <span className="landing-nav__name" style={{ color: "#6ee7b7" }}>CompareWise</span>
                 </div>
                 <p className="landing-footer__copy">© 2025 CompareWise. All rights reserved. Buy Smart. Save Big.</p>
-                <div className="landing-footer__links">
-                    <Link href="/about" className="landing-footer__link">About</Link>
-                    <Link href="/services" className="landing-footer__link">Services</Link>
-                    <Link href="/contact" className="landing-footer__link">Contact</Link>
-                </div>
             </footer>
 
             <style>{`
@@ -243,10 +284,26 @@ export default function LandingPage() {
 
         .landing-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; transition: all 0.3s ease; background: transparent; }
         .landing-nav--scrolled { background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); box-shadow: 0 2px 24px rgba(16,185,129,0.12); }
-        .landing-nav__brand { display: flex; align-items: center; gap: 10px; }
+        .landing-nav--open { background: white !important; }
+        .landing-nav__brand { display: flex; align-items: center; gap: 10px; z-index: 102; }
         .landing-nav__logo { width: 38px; height: 38px; object-fit: contain; }
         .landing-nav__name { font-size: 1.4rem; font-weight: 700; color: #065f46; letter-spacing: -0.5px; }
-        .landing-nav__actions { display: flex; gap: 12px; align-items: center; }
+        .landing-nav__links { margin: 0 40px; }
+        .landing-nav__link { font-size: 0.95rem; font-weight: 600; color: #065f46; text-decoration: none; transition: color 0.25s ease; position: relative; }
+        .landing-nav__link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: #10b981; transition: width 0.3s ease; }
+        .landing-nav__link:hover { color: #10b981; }
+        .landing-nav__link:hover::after { width: 100%; }
+        .landing-nav__right { display: flex; align-items: center; gap: 16px; z-index: 102; }
+        .landing-nav__actions { display: none; gap: 12px; align-items: center; }
+        @media (min-width: 1024px) { .landing-nav__actions { display: flex; } }
+        .landing-nav__mobile-toggle { font-size: 1.8rem; color: #065f46; background: none; border: none; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 101; }
+        @media (max-width: 1024px) { .landing-nav__mobile-toggle { display: flex; } }
+
+        .landing-mobile-menu { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: white; z-index: 100; transform: translateY(-100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; padding: 100px 32px 40px; }
+        .landing-mobile-menu--open { transform: translateY(0); }
+        .landing-mobile-menu__links { display: flex; flex-direction: column; gap: 24px; }
+        .landing-mobile-menu__link { font-size: 1.5rem; font-weight: 700; color: #064e3b; text-decoration: none; border-bottom: 1px solid #f0fdf4; padding-bottom: 12px; }
+        .landing-mobile-menu__divider { border: none; border-top: 1px solid #d1fae5; margin: 8px 0; }
 
         .landing-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 22px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: all 0.25s ease; cursor: pointer; border: none; outline: none; }
         .landing-btn--ghost { background: transparent; border: 1.5px solid #059669; color: #059669; }
@@ -269,7 +326,7 @@ export default function LandingPage() {
         .landing-hero__cta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
         .landing-hero__trust { font-size: 0.82rem; color: #6b7280; margin-top: 4px; }
 
-        .landing-hero__visual { flex: 0 0 420px; position: relative; height: 450px; z-index: 1; display: flex; align-items: center; justify-content: center; }
+        .landing-hero__visual { flex: 0 0 480px; position: relative; height: 450px; z-index: 1; display: flex; align-items: center; justify-content: center; }
         .hero-card { 
             position: absolute; 
             display: flex; 
@@ -286,9 +343,9 @@ export default function LandingPage() {
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .hero-card:hover { transform: scale(1.05) rotate(2deg); z-index: 50; background: white; }
-        .hero-card--top { top: 10%; right: -20px; animation-delay: 0s; transform: rotate(-3deg); }
-        .hero-card--mid { top: 45%; left: -40px; animation-delay: 1.5s; transform: rotate(2deg); }
-        .hero-card--bot { bottom: 10%; right: 0; animation-delay: 3s; transform: rotate(-1deg); }
+        .hero-card--top { top: 5%; right: -50px; animation-delay: 0s; transform: rotate(-3deg); }
+        .hero-card--mid { top: 48%; left: -90px; animation-delay: 1.5s; transform: rotate(2deg); }
+        .hero-card--bot { bottom: 5%; right: -20px; animation-delay: 3s; transform: rotate(-1deg); }
         
         @keyframes floatCard { 0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); } 50% { transform: translateY(-15px) rotate(var(--rot, 0deg)); } }
         .hero-card--top { --rot: -3deg; }
@@ -360,14 +417,37 @@ export default function LandingPage() {
         .landing-footer__link { color: #a7f3d0; text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
         .landing-footer__link:hover { color: white; }
 
+        @media (max-width: 1024px) {
+          .landing-nav__links { display: none; }
+        }
+
         @media (max-width: 768px) {
-          .landing-hero { flex-direction: column; padding: 100px 6% 60px; text-align: center; }
+          .landing-hero { flex-direction: column; padding: 120px 6% 60px; text-align: center; }
           .landing-hero__content { max-width: 100%; }
           .landing-hero__cta { justify-content: center; }
-          .landing-hero__visual { flex: none; width: 100%; height: 420px; margin-top: 40px; }
+          .landing-hero__visual { flex: none; width: 100%; height: 380px; margin-top: 60px; perspective: 1000px; }
+          
+          .hero-card { min-width: 240px; padding: 12px 20px; }
+          .hero-card--top { top: 0; right: 0; transform: rotate(-2deg) scale(0.9); }
+          .hero-card--mid { top: 35%; left: 0; transform: rotate(2deg) scale(0.95); z-index: 10; }
+          .hero-card--bot { bottom: 0; right: 5%; transform: rotate(-1deg) scale(0.9); }
+          .hero-badge-best { top: 20%; left: 10%; }
+
           .landing-nav { padding: 14px 20px; }
-          .landing-stat { min-width: 120px; }
+          .landing-nav__name { font-size: 1.2rem; }
+          .landing-stat { min-width: 120px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+          .landing-stat:last-child { border-bottom: none; }
           .landing-footer { flex-direction: column; text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+          .landing-hero__title { font-size: 2.4rem; }
+          .landing-hero__visual { height: 320px; }
+          .hero-card { min-width: 200px; padding: 10px 16px; }
+          .hero-card--top { right: -10px; }
+          .hero-card--mid { left: -10px; }
+          .hero-card__emoji { font-size: 1.8rem; }
+          .hero-card__price { font-size: 1rem; }
         }
       `}</style>
         </div>
