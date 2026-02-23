@@ -39,6 +39,10 @@ export default function LoginPage() {
 
       <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md border border-green-100">
 
+        <Link href="/" className="inline-flex items-center gap-1 text-sm text-emerald-600 hover:text-emerald-800 mb-4 transition">
+          ← Go Back
+        </Link>
+
         <h2 className="text-2xl font-bold text-center text-emerald-700 mb-6">
           Login to CompareWise
         </h2>

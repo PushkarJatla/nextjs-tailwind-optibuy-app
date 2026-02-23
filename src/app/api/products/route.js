@@ -1,12 +1,19 @@
 import { PrismaClient } from '@prisma/client'
-const prisma = new PrismaClient()
 import { NextResponse } from 'next/server';
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
+const prisma = new PrismaClient()
 
 export const POST = async (req) => {
-  const data = await req.json();
-
   try {
+    const session = await getServerSession(authOptions);
+
+    if (!session || !session.user?.email) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const data = await req.json();
     const newProduct = await prisma.product.create({ data });
     return Response.json(newProduct);
   } catch (error) {
